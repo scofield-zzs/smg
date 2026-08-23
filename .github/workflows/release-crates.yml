@@ -25,6 +25,8 @@ jobs:
         include:
           - crate: openai-protocol
             path: crates/protocols
+          - crate: engine-zmq-client
+            path: crates/engine_zmq_client
           - crate: reasoning-parser
             path: crates/reasoning_parser
           - crate: kv-index

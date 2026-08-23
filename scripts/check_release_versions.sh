@@ -59,6 +59,7 @@ escape_version() {
 # ---------------------------------------------------------------------------
 CRATES=(
     "openai-protocol|crates/protocols|openai-protocol"
+    "engine-zmq-client|crates/engine_zmq_client|engine-zmq-client"
     "smg-mm-rdma|crates/mm_rdma|smg-mm-rdma"
     "reasoning-parser|crates/reasoning_parser|reasoning-parser"
     "tool-parser|crates/tool_parser|tool-parser"
