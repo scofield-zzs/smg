@@ -120,6 +120,7 @@ pub enum StringOrContentParts {
 pub enum ResponseInputOutputItem {
     #[serde(rename = "message")]
     Message {
+        #[serde(default)]
         id: String,
         role: String,
         content: Vec<ResponseContentPart>,
@@ -128,6 +129,7 @@ pub enum ResponseInputOutputItem {
     },
     #[serde(rename = "reasoning")]
     Reasoning {
+        #[serde(default)]
         id: String,
         summary: Vec<String>,
         #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -138,6 +140,7 @@ pub enum ResponseInputOutputItem {
     },
     #[serde(rename = "function_call")]
     FunctionToolCall {
+        #[serde(default)]
         id: String,
         call_id: String,
         name: String,
@@ -1294,5 +1297,39 @@ impl ResponseReasoningContent {
     /// Create a new reasoning text content
     pub fn new_reasoning_text(text: String) -> Self {
         Self::ReasoningText { text }
+    }
+}
+
+#[cfg(test)]
+mod optional_input_item_id_tests {
+    use super::*;
+
+    #[test]
+    fn replayed_items_without_server_generated_ids_deserialize() {
+        let json = r#"[
+            {"type":"message","role":"assistant","content":[{"type":"output_text","text":"ok"}]},
+            {"type":"reasoning","summary":["step"]},
+            {"type":"function_call","call_id":"call_abc","name":"web_search","arguments":"{}"}
+        ]"#;
+
+        let input: ResponseInput = serde_json::from_str(json).expect("must deserialize");
+        match input {
+            ResponseInput::Items(items) => {
+                assert_eq!(items.len(), 3);
+                match &items[0] {
+                    ResponseInputOutputItem::Message { id, .. } => assert!(id.is_empty()),
+                    other => panic!("expected Message, got {:?}", other),
+                }
+                match &items[1] {
+                    ResponseInputOutputItem::Reasoning { id, .. } => assert!(id.is_empty()),
+                    other => panic!("expected Reasoning, got {:?}", other),
+                }
+                match &items[2] {
+                    ResponseInputOutputItem::FunctionToolCall { id, .. } => assert!(id.is_empty()),
+                    other => panic!("expected FunctionToolCall, got {:?}", other),
+                }
+            }
+            other => panic!("expected Items, got {:?}", other),
+        }
     }
 }
